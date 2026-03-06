@@ -13,20 +13,13 @@ function limpiarSalida() {
   setSalida("Salida limpia ✅");
 }
 
-/* =========================================================
-   CLASE GhibliAPI
-   ========================================================= */
+
 class GhibliAPI {
-  constructor(baseUrl = "https://ghibliapi.vercel.app/films") { // Cambia herokuapp por vercel
+  constructor(baseUrl = "https://ghibliapi.vercel.app/films") { 
     this.baseUrl = baseUrl;
     this.cache = null;
 }
 
-  /**
-   * getFilms:
-   * - Si cache existe => retorna cache
-   * - Si no => hace fetch, valida, guarda en cache y retorna data
-   */
   async getFilms() {
     if (this.cache) {
       console.log("📦 getFilms(): usando cache local (sin fetch)");
@@ -46,9 +39,7 @@ class GhibliAPI {
     return data;
   }
 
-  /* ========== Métodos solicitados ========== */
 
-  // 1) Listar títulos y director (por consola)
   async listarTitulosYDirectores() {
     const films = await this.getFilms();
     const tabla = films.map(f => ({
@@ -56,11 +47,10 @@ class GhibliAPI {
       director: f.director
     }));
 
-    console.table(tabla); // salida tabular bonita en consola
-    return tabla;         // devolvemos data por si la UI la quiere imprimir
+    console.table(tabla); 
+    return tabla;        
   }
 
-  // 2) Listar título y año (release_date)
   async listarTitulosYAnio() {
     const films = await this.getFilms();
     const tabla = films.map(f => ({
@@ -72,7 +62,7 @@ class GhibliAPI {
     return tabla;
   }
 
-  // 3) Pedir un año por prompt y mostrar películas de ese año
+
   async filtrarPorAnioPrompt() {
     const anio = parseInt(prompt("Ingrese un año (YYYY):"), 10);
 
@@ -84,7 +74,7 @@ class GhibliAPI {
     const films = await this.getFilms();
     const peliculas = films.filter(f => parseInt(f.release_date, 10) === anio);
 
-    // console.table ayuda a visualizar rápido el filtro
+
     console.table(peliculas.map(p => ({
       title: p.title,
       release_date: p.release_date,
@@ -94,7 +84,7 @@ class GhibliAPI {
     return { anio, peliculas };
   }
 
-  // 4) Listar título y descripción
+  
   async listarTitulosYDescripcion() {
     const films = await this.getFilms();
     const lista = films.map(f => ({
@@ -106,7 +96,7 @@ class GhibliAPI {
     return lista;
   }
 
-  // 5) Listar IDs
+ 
   async listarIds() {
     const films = await this.getFilms();
     const ids = films.map(f => f.id);
@@ -115,34 +105,25 @@ class GhibliAPI {
   }
 }
 
-/* =========================================================
-   Instancia + fallback de endpoint (por si falla)
-   ========================================================= */
-
-// Partimos con el endpoint pedido en el enunciado
 let api = new GhibliAPI("https://ghibliapi.vercel.app/films");
 
-// Función de utilidad: si falla el herokuapp, intenta el espejo vercel
+
 async function conFallback(asyncFn) {
   try {
     return await asyncFn();
   } catch (e) {
     console.warn("⚠️ Falló el endpoint principal. Intentando fallback Vercel…", e.message);
 
-    // Cambiamos la API a Vercel y reintentamos
     api = new GhibliAPI("https://ghibliapi.vercel.app/films");
     setStatus("endpoint alternativo (vercel) por fallo del principal");
     return await asyncFn();
   }
 }
 
-/* =========================================================
-   Render simple en <pre>
-   ========================================================= */
+
 
 function renderTablaSimple(rows, columns) {
-  // columns: ["title","director"]
-  // Esto genera un texto tipo “tabla” para el <pre>.
+ 
   const lines = rows.map(r => columns.map(c => `${c}: ${r[c]}`).join(" | "));
   return lines.join("\n");
 }
@@ -151,9 +132,6 @@ function renderListaSimple(items, label = "item") {
   return items.map((x, i) => `${i + 1}. ${label}: ${x}`).join("\n");
 }
 
-/* =========================================================
-   Botones
-   ========================================================= */
 
 document.querySelector("#btnTitulosDirectores").addEventListener("click", async () => {
   setStatus("cargando títulos y directores…");
@@ -221,7 +199,6 @@ document.querySelector("#btnTitulosDescripcion").addEventListener("click", async
   try {
     const lista = await conFallback(() => api.listarTitulosYDescripcion());
 
-    // Para no imprimir descripciones gigantes en consola, aquí lo mostramos bien en el <pre>
     const salidaTxt = lista
       .map(x => `• ${x.title}\n  ${x.description}\n`)
       .join("\n");
